@@ -364,6 +364,10 @@ abstract class AbstractRepository
             }
 
             if (! $isAllowed && ! in_array($field['key'], self::PROTECTED_POST_VISIBLE_FIELDS, true)) {
+                if (is_null($field['conditional']) || $field['conditional']($post)) {
+                    $data[$field['key']] = $this->emptyValue($field['creator']);
+                }
+
                 continue;
             }
 
@@ -396,6 +400,17 @@ abstract class AbstractRepository
         }
 
         return $data;
+    }
+
+    /**
+     * @return mixed
+     */
+    private function emptyValue(CreatesFields $creator)
+    {
+        $type = (new \ReflectionMethod($creator, 'create'))->getReturnType();
+        $name = $type instanceof \ReflectionNamedType && ! $type->allowsNull() ? $type->getName() : '';
+
+        return ['array' => [], 'string' => '', 'bool' => false, 'int' => 0][$name] ?? null;
     }
 
     public function setPassword(string $password): self
