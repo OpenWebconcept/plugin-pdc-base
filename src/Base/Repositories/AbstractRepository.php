@@ -79,6 +79,8 @@ abstract class AbstractRepository
      */
     protected static $globalFields = [];
 
+    protected const PROTECTED_POST_VISIBLE_FIELDS = ['connected', 'language', 'portal_url', 'taxonomies'];
+
     /**
      * Construct a new Repository class.
      *
@@ -353,9 +355,15 @@ abstract class AbstractRepository
      */
     protected function assignFields(array $data, WP_Post $post)
     {
+        $isAllowed = $this->isAllowed($post);
+
         // Assign global fields.
         foreach (static::getGlobalFields() as $field) {
             if (in_array($field['key'], $this->hidden)) {
+                continue;
+            }
+
+            if (! $isAllowed && ! in_array($field['key'], self::PROTECTED_POST_VISIBLE_FIELDS, true)) {
                 continue;
             }
 
