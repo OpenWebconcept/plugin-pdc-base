@@ -36,6 +36,8 @@ This plugin supports both the free and premium versions of Meta Box:
 - Install [Meta Box AIO](https://metabox.io/pricing/) - includes all Meta Box functionality in one package
 - No additional extensions needed
 
+These are not declared in the `Requires Plugins` plugin header, because the header can't express either/or. The plugin checks for them itself.
+
 ### Activation error(s)?
 When activating the 'PDCBase' plugin is causing the following error:
 
