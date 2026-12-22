@@ -159,7 +159,10 @@ class PortalLinkGenerator
 
     private function appendPostID(): self
     {
-        if (! $this->pdcSettings->idInPortalURL()) {
+        // A 'Rewrite & Republish' copy without a post_name can only be found by its ID.
+        $needsID = $this->post->isRewriteRepublishCopy() && empty($this->post->getPostName());
+
+        if (! $needsID && ! $this->pdcSettings->idInPortalURL()) {
             return $this;
         }
 

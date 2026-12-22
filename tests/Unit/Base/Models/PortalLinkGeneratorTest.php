@@ -70,4 +70,46 @@ class PortalLinkGeneratorTest extends TestCase
 
         $this->assertEquals($expected, $result);
     }
+
+    /** @test */
+    public function id_is_only_added_for_rewrite_republish_copy_without_slug(): void
+    {
+        \WP_Mock::userFunction('trailingslashit', [
+            'return' => fn ($value) => rtrim($value, '/') . '/',
+        ]);
+        \WP_Mock::userFunction('sanitize_title', [
+            'return' => 'test',
+        ]);
+
+        $copy = ['_dp_is_rewrite_republish_copy' => ['1'], '_dp_original' => ['11']];
+        $base = 'https://www.example.com/direct/regelen/thema/subthema/test/';
+
+        $this->assertEquals($base . '12/', $this->fullPortalLink('', $copy));
+        $this->assertEquals($base, $this->fullPortalLink('test', $copy));
+        $this->assertEquals($base, $this->fullPortalLink('', []));
+    }
+
+    private function fullPortalLink(string $slug, array $meta): string
+    {
+        $item = m::mock(Item::class, [['ID' => 12, 'post_title' => 'Test', 'post_name' => $slug], $meta])->makePartial();
+        $item->shouldReceive('getConnected')->andReturn(null);
+
+        // Settings are kept in a singleton, so set them explicitly.
+        $settings = m::mock(\OWC\PDC\Base\Settings\SettingsPageOptions::class);
+        $settings->shouldReceive([
+            'getPortalURL' => 'https://www.example.com',
+            'getPortalItemSlug' => 'direct/regelen',
+            'useShowOn' => false,
+            'themeInPortalURL' => true,
+            'subthemeInPortalURL' => true,
+            'idInPortalURL' => false,
+        ]);
+
+        $generator = new PortalLinkGenerator($item);
+        $property = new \ReflectionProperty(PortalLinkGenerator::class, 'pdcSettings');
+        $property->setAccessible(true);
+        $property->setValue($generator, $settings);
+
+        return $generator->generateFullPortalLink();
+    }
 }

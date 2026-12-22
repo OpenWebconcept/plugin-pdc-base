@@ -40,7 +40,7 @@ class PostsToPostsServiceProviderTest extends TestCase
             'return' => true
         ]);
 
-        \WP_Mock::userFunction('sanitize_text_field');
+        \WP_Mock::userFunction('sanitize_text_field', ['return_arg' => 0]);
     }
 
     public function tearDown(): void
@@ -215,5 +215,40 @@ class PostsToPostsServiceProviderTest extends TestCase
         $service->registerPostsToPostsConnections();
 
         $this->assertTrue(true);
+    }
+
+    /** @test */
+    public function connections_are_registered_without_admin_box_for_rewrite_republish_copy()
+    {
+        $plugin = m::mock(Plugin::class);
+        $plugin->config = m::mock(Config::class);
+        $plugin->config->shouldReceive('get')->with('p2p_connections.posttypes_info', [])->andReturn([
+            'pdc-item' => ['id' => 'pdc-item', 'title' => 'PDC item'],
+            'pdc-category' => ['id' => 'pdc-category', 'title' => 'PDC thema'],
+        ]);
+        $plugin->config->shouldReceive('get')->with('p2p_connections.connections', [])->andReturn([
+            ['from' => 'pdc-item', 'to' => 'pdc-category'],
+            ['from' => 'pdc-item', 'to' => 'pdc-item'],
+        ]);
+
+        $service = m::mock(PostsToPostsServiceProvider::class, [$plugin])->makePartial();
+        $_GET = ['post' => '12', 'action' => 'edit'];
+
+        \WP_Mock::userFunction('get_post_meta', ['return' => '1']);
+
+        $registered = [];
+        \WP_Mock::userFunction('p2p_register_connection_type', [
+            'return' => function ($type) use (&$registered) {
+                $registered[$type['id']] = $type['admin_box'] ?? 'any';
+            },
+        ]);
+
+        try {
+            $service->registerPostsToPostsConnections();
+        } finally {
+            $_GET = [];
+        }
+
+        $this->assertSame(['pdc-item_to_pdc-category' => false, 'pdc-item_to_pdc-item' => false], $registered);
     }
 }
