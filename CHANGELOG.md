@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## Version [3.20.1] (2026-12-22)
+
+### Fix
+
+- Preview of Rewrite & Republish copies: use the theme and subtheme of the original, and add the ID to the link while a copy has no slug
+- Password-protected items: return empty values for the hidden fields in the REST API until the right password is given
+
 ## Version [3.20.0] (2026-11-26)
 
 ### Feat
