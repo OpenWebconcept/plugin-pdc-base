@@ -47,10 +47,11 @@ class ConnectedField extends CreatesFields
         });
 
         $result = [];
+        $connectionsID = Item::makeFrom($post)->getConnectionsID();
 
         foreach ($connections as $connection) {
             $type = $connection['from'] . '_to_' . $connection['to'];
-            $result[$connection['to']] = $this->getConnectedItems($post->ID, $type, $this->extraQueryArgs($type));
+            $result[$connection['to']] = $this->getConnectedItems($connectionsID, $type, $this->extraQueryArgs($type));
         }
 
         return $result;

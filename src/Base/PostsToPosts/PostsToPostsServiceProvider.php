@@ -34,10 +34,6 @@ class PostsToPostsServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        if ($this->isPostRewriteRepublishCopy()) {
-            return;
-        }
-
         $this->plugin->loader->addAction('init', $this, 'extendPostsToPostsConnections');
         $this->plugin->loader->addAction('init', $this, 'registerPostsToPostsConnections');
         $this->plugin->loader->addAction('admin_enqueue_scripts', $this, 'limitPostsToPostsConnections', 10);
@@ -106,6 +102,7 @@ class PostsToPostsServiceProvider extends ServiceProvider
             $posttypesInfo = $this->plugin->config->get('p2p_connections.posttypes_info', []);
             $defaultConnectionArgs = apply_filters('owc/pdc-base/p2p-connection-defaults', $this->connectionDefaults);
             $connections = $this->plugin->config->get('p2p_connections.connections', []);
+            $hideAdminBox = $this->isPostRewriteRepublishCopy();
 
             foreach ($connections as $connectionArgs) {
                 $args = array_merge($defaultConnectionArgs, $connectionArgs);
@@ -129,6 +126,11 @@ class PostsToPostsServiceProvider extends ServiceProvider
                 if ($connectionArgs['from'] == $connectionArgs['to']) {
                     $connectionType['title']['to'] = '';
                     $connectionType['admin_box'] = 'from';
+                }
+
+                // The connections are managed on the original, but have to be registered for the preview link.
+                if ($hideAdminBox) {
+                    $connectionType['admin_box'] = false;
                 }
 
                 $connectionType = apply_filters("owc/pdc-base/before-register-p2p-connection/{$posttypesInfo[$connectionArgs['from']]['id']}/{$posttypesInfo[$connectionArgs['to']]['id']}", $connectionType);
@@ -163,6 +165,10 @@ class PostsToPostsServiceProvider extends ServiceProvider
      */
     public function limitPostsToPostsConnections(string $hook): void
     {
+        if ($this->isPostRewriteRepublishCopy()) {
+            return;
+        }
+
         global $post_type;
 
         if ('pdc-item' == $post_type && 'edit.php' != $hook) {

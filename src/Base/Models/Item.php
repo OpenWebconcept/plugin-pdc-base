@@ -198,11 +198,34 @@ class Item
         return $connected->posts;
     }
 
+    /**
+     * Whether the post is a 'Rewrite & Republish' copy of the Duplicate Post plugin.
+     */
+    public function isRewriteRepublishCopy(): bool
+    {
+        return filter_var($this->getMeta('_dp_is_rewrite_republish_copy', '0', true, ''), FILTER_VALIDATE_BOOLEAN);
+    }
+
+    /**
+     * ID of the post which holds the connections.
+     * A 'Rewrite & Republish' copy has none of its own, the original keeps them.
+     */
+    public function getConnectionsID(): int
+    {
+        if (! $this->isRewriteRepublishCopy()) {
+            return $this->getID();
+        }
+
+        $originalID = $this->getMeta('_dp_original', '0', true, '');
+
+        return is_numeric($originalID) && 0 < $originalID ? (int) $originalID : $this->getID();
+    }
+
     protected function connectedQueryArgs(string $connection, array $args = []): array
     {
         return array_merge([
             'connected_type' => $connection,
-            'connected_items' => $this->getID(),
+            'connected_items' => $this->getConnectionsID(),
             'nopaging' => true,
             'post_status' => 'publish',
             'connected_query' => ['post_status' => ['publish', 'draft']]
