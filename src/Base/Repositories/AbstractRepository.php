@@ -226,7 +226,7 @@ abstract class AbstractRepository
      *
      * @return void
      */
-    public static function addGlobalField(string $key, CreatesFields $creator, Closure $conditional = null)
+    public static function addGlobalField(string $key, CreatesFields $creator, ?Closure $conditional = null)
     {
         static::$globalFields[] = [
             'key' => $key,
