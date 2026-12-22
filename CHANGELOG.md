@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## Version [3.20.2] (2026-12-22)
+
+### Fix
+
+- Resolve PHP 8.4 deprecations
+
 ## Version [3.20.1] (2026-12-22)
 
 ### Fix
